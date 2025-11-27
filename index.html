@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivo - Ultimate Entertainment App</title>
+    <meta name="description" content="Trivo - Your all-in-one entertainment app with videos, reels, music, and movies">
+    <style>
+        /* === CSS VARIABLES === */
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #111111;
+            --neon-blue: #00eaff;
+            --neon-purple: #D400FF;
+            --neon-pink: #FF0084;
+            --text-primary: #ffffff;
+            --text-secondary: #888888;
+            --card-bg: #1a1a1a;
+            --border-radius: 12px;
+        }
+
+        /* === RESET & BASE STYLES === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* === SCREEN MANAGEMENT === */
+        .screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* === SPLASH SCREEN === */
+        #splashScreen {
+            background: var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .splash-container {
+            text-align: center;
+            animation: fadeIn 1s ease-in;
+        }
+
+        .splash-container .logo {
+            font-size: 4rem;
+            font-weight: bold;
+            color: var(--neon-blue);
+            text-shadow: 0 0 20px var(--neon-blue), 0 0 40px var(--neon-blue);
+            margin-bottom: 20px;
+            animation: glow 2s infinite alternate;
+        }
+
+        .creator {
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue); }
+            to { text-shadow: 0 0 20px var(--neon-blue), 0 0 40px var(--neon-blue), 0 0 60px var(--neon-blue); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* === SIGNUP SCREEN === */
+        #signupScreen {
+            background: var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 900;
+        }
+
+        .signup-container {
+            background: var(--bg-secondary);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 0 30px rgba(0, 234, 255, 0.1);
+            border: 1px solid rgba(0, 234, 255, 0.2);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .signup-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .signup-header .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .tagline {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .input-group input[type="text"],
+        .input-group input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 234, 255, 0.3);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0, 234, 255, 0.3);
+        }
+
+        .gender-options {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            padding: 8px 12px;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .radio-option:hover {
+            border-color: var(--neon-blue);
+        }
+
+        .radio-option input {
+            display: none;
+        }
+
+        .radio-option span {
+            color: var(--text-primary);
+        }
+
+        .radio-option input:checked + span {
+            color: var(--neon-blue);
+            font-weight: bold;
+        }
+
+        .interests-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .interest-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            padding: 10px;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .interest-option:hover {
+            border-color: var(--neon-blue);
+            transform: translateY(-2px);
+        }
+
+        .interest-option input {
+            display: none;
+        }
+
+        .interest-option span {
+            color: var(--text-primary);
+        }
+
+        .interest-option input:checked + span {
+            color: var(--neon-blue);
+            font-weight: bold;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 234, 255, 0.4);
+        }
+
+        /* === MAIN APP STYLES === */
+        #appScreen {
+            background: var(--bg-primary);
+        }
+
+        .app-section {
+            display: none;
+            height: calc(100vh - 120px);
+            overflow-y: auto;
+        }
+
+        .app-section.active {
+            display: block;
+        }
+
+        /* Top Navigation */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid rgba(0, 234, 255, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .search-bar {
+            display: flex;
+            background: var(--card-bg);
+            border-radius: 25px;
+            padding: 5px;
+            border: 1px solid rgba(0, 234, 255, 0.2);
+        }
+
+        .search-bar input {
+            background: transparent;
+            border: none;
+            padding: 8px 15px;
+            color: var(--text-primary);
+            outline: none;
+            width: 200px;
+        }
+
+        .search-btn {
+            background: transparent;
+            border: none;
+            color: var(--neon-blue);
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 50%;
+        }
+
+        /* Categories Section */
+        .categories-section {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .categories-scroll {
+            display: flex;
+            gap: 0.8rem;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .categories-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category-btn {
+            padding: 8px 16px;
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 234, 255, 0.2);
+            border-radius: 20px;
+            color: var(--text-primary);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            border: none;
+        }
+
+        .category-btn.active,
+        .category-btn:hover {
+            background: var(--neon-blue);
+            color: #000;
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 234, 255, 0.5);
+        }
+
+        /* Video Feed */
+        .video-feed {
+            padding: 1rem;
+        }
+
+        .video-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            border: 1px solid rgba(0, 234, 255, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .video-card:hover {
+            border-color: var(--neon-blue);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 234, 255, 0.2);
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            height: 200px;
+            background: #333;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 3rem;
+        }
+
+        .video-duration {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .video-info {
+            padding: 1rem;
+        }
+
+        .video-title {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        .video-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            border-top: 1px solid rgba(0, 234, 255, 0.1);
+            display: flex;
+            justify-content: space-around;
+            padding: 0.5rem 0;
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-secondary);
+            padding: 5px 10px;
+            border-radius: var(--border-radius);
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .nav-item span:first-child {
+            font-size: 1.2rem;
+            margin-bottom: 2px;
+        }
+
+        .nav-item.active {
+            color: var(--neon-blue);
+            background: rgba(0, 234, 255, 0.1);
+        }
+
+        .nav-item:hover {
+            color: var(--neon-blue);
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        /* Ad Container */
+        .ad-container {
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 234, 255, 0.2);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .ad-label {
+            font-size: 0.8rem;
+            color: var(--neon-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        /* === REELS STYLES === */
+        #reelsSection {
+            background: #000000;
+            padding: 0;
+            position: relative;
+        }
+
+        .reels-container {
+            position: relative;
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .reel-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+        }
+
+        .reel-item.active {
+            display: block;
+        }
+
+        .reel-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: #000;
+        }
+
+        /* Reels Overlays */
+        .reels-top-overlay,
+        .reels-bottom-overlay {
+            position: absolute;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .reels-top-overlay {
+            top: 0;
+            padding: 1rem;
+            background: linear-gradient(rgba(0,0,0,0.3), transparent);
+        }
+
+        .reels-bottom-overlay {
+            bottom: 0;
+            padding: 1rem;
+            padding-bottom: 80px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.3));
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .reels-top-overlay > *,
+        .reels-bottom-overlay > * {
+            pointer-events: auto;
+        }
+
+        .reels-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-btn {
+            color: white;
+            text-decoration: none;
+            font-size: 2rem;
+            font-weight: bold;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.3);
+            border: none;
+            cursor: pointer;
+        }
+
+        .reels-title {
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .icon-btn {
+            background: rgba(0,0,0,0.3);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        /* Reel Info */
+        .reel-info {
+            flex: 1;
+            color: white;
+        }
+
+        .creator-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .creator-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--neon-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .creator-name {
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .follow-btn {
+            background: var(--neon-pink);
+            color: white;
+            border: none;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-left: 0.5rem;
+        }
+
+        .reel-description {
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            max-width: 250px;
+        }
+
+        .audio-info {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        /* Reel Actions */
+        .reel-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .action-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .action-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .action-btn span:first-child {
+            font-size: 1.5rem;
+        }
+
+        .action-count {
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .loading-reels {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .ad-badge {
+            position: absolute;
+            top: 60px;
+            right: 20px;
+            background: var(--neon-purple);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            z-index: 20;
+        }
+
+        /* === MUSIC SECTION === */
+        .music-header {
+            padding: 2rem 1rem 1rem;
+            text-align: center;
+        }
+
+        .music-header h2 {
+            color: var(--neon-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .playlists-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            padding: 1rem;
+        }
+
+        .playlist-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .playlist-card:hover {
+            border-color: var(--neon-blue);
+            transform: translateY(-5px);
+        }
+
+        .playlist-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .playlist-info h3 {
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .playlist-info p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .music-player {
+            position: fixed;
+            bottom: 70px;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            padding: 1rem;
+            border-top: 1px solid rgba(0, 234, 255, 0.2);
+        }
+
+        .now-playing {
+            margin-bottom: 1rem;
+        }
+
+        .track-title {
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .track-artist {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .player-controls {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        .control-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: rgba(0, 234, 255, 0.1);
+        }
+
+        .play-btn {
+            background: var(--neon-blue);
+            color: #000;
+        }
+
+        /* === MOVIES SECTION === */
+        .movies-header {
+            padding: 2rem 1rem 1rem;
+            text-align: center;
+        }
+
+        .movies-header h2 {
+            color: var(--neon-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .movies-grid {
+            display: grid;
+            gap: 1rem;
+            padding: 1rem;
+        }
+
+        .movie-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 234, 255, 0.2);
+        }
+
+        .movie-thumbnail {
+            height: 150px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .movie-play {
+            font-size: 2rem;
+            background: rgba(0,0,0,0.7);
+            padding: 0.5rem;
+            border-radius: 50%;
+        }
+
+        .movie-info {
+            padding: 1rem;
+        }
+
+        .movie-info h3 {
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .movie-info p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .movie-duration {
+            color: var(--neon-blue);
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        /* === PROFILE SECTION === */
+        .profile-header {
+            padding: 2rem 1rem;
+            text-align: center;
+            background: var(--bg-secondary);
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--neon-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 1rem;
+        }
+
+        .profile-info h2 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--neon-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .profile-actions {
+            padding: 1rem;
+        }
+
+        .profile-btn {
+            width: 100%;
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 234, 255, 0.2);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .profile-btn:hover {
+            border-color: var(--neon-blue);
+            transform: translateX(5px);
+        }
+
+        /* === RESPONSIVE DESIGN === */
+        @media (max-width: 480px) {
+            .signup-container {
+                padding: 1.5rem;
+                margin: 10px;
+            }
+            
+            .interests-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .gender-options {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .playlists-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-bar input {
+                width: 150px;
+            }
+            
+            .categories-scroll {
+                padding-bottom: 10px;
+            }
+        }
+
+        /* === ANIMATIONS === */
+        @keyframes heartAnimation {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 0;
+            }
+        }
+
+        .heart-animation {
+            animation: heartAnimation 1s ease-out forwards;
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splashScreen" class="screen active">
+        <div class="splash-container">
+            <div class="logo">TRIVO</div>
+            <div class="creator">From RKS🇮🇳</div>
+        </div>
+    </div>
+
+    <!-- Signup Screen -->
+    <div id="signupScreen" class="screen">
+        <div class="signup-container">
+            <div class="signup-header">
+                <div class="logo">TRIVO</div>
+                <p class="tagline">Your Ultimate Entertainment App</p>
+            </div>
+            
+            <form id="signup-form" class="signup-form">
+                <div class="input-group">
+                    <label for="name">Your Name</label>
+                    <input type="text" id="name" required placeholder="Enter your name">
+                </div>
+                
+                <div class="input-group">
+                    <label for="age">Age</label>
+                    <input type="number" id="age" required min="13" max="100" placeholder="Your age">
+                </div>
+                
+                <div class="input-group">
+                    <label>Gender</label>
+                    <div class="gender-options">
+                        <label class="radio-option">
+                            <input type="radio" name="gender" value="male" required>
+                            <span>Male</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="gender" value="female">
+                            <span>Female</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="gender" value="other">
+                            <span>Other</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Your Interests (Choose at least 2)</label>
+                    <div class="interests-grid">
+                        <label class="interest-option">
+                            <input type="checkbox" name="interests" value="reels">
+                            <span>🎬 Reels</span>
+                        </label>
+                        <label class="interest-option">
+                            <input type="checkbox" name="interests" value="music">
+                            <span>🎵 Music</span>
+                        </label>
+                        <label class="interest-option">
+                            <input type="checkbox" name="interests" value="movies">
+                            <span>🎥 Movies</span>
+                        </label>
+                        <label class="interest-option">
+                            <input type="checkbox" name="interests" value="cricket">
+                            <span>🏏 Cricket</span>
+                        </label>
+                        <label class="interest-option">
+                            <input type="checkbox" name="interests" value="comedy">
+                            <span>😂 Comedy</span>
+                        </label>
+                        <label class="interest-option">
+                            <input type="checkbox" name="interests" value="motivation">
+                            <span>💪 Motivation</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <button type="submit" class="submit-btn">Start Exploring</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App Screen -->
+    <div id="appScreen" class="screen">
+        <!-- Top Navigation Bar -->
+        <header class="top-nav">
+            <div class="nav-logo">TRIVO</div>
+            <div class="search-bar">
+                <input type="text" placeholder="Search videos, music, movies...">
+                <button class="search-btn">🔍</button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Home Section -->
+            <section id="homeSection" class="app-section active">
+                <!-- Categories Row -->
+                <div class="categories-section">
+                    <div class="categories-scroll">
+                        <button class="category-btn active" data-category="trending">🔥 Trending</button>
+                        <button class="category-btn" data-category="music">🎵 Music</button>
+                        <button class="category-btn" data-category="comedy">😂 Comedy</button>
+                        <button class="category-btn" data-category="sports">⚽ Sports</button>
+                        <button class="category-btn" data-category="tech">📱 Tech</button>
+                        <button class="category-btn" data-category="news">📰 News</button>
+                    </div>
+                </div>
+
+                <!-- Video Feed -->
+                <section class="video-feed" id="videoFeed">
+                    <div class="loading-spinner">Loading your content...</div>
+                </section>
+            </section>
+
+            <!-- Reels Section -->
+            <section id="reelsSection" class="app-section">
+                <div class="reels-container" id="reelsContainer">
+                    <div class="loading-reels">Loading reels...</div>
+                </div>
+
+                <!-- Reels Overlays -->
+                <div class="reels-top-overlay">
+                    <div class="reels-header">
+                        <button class="back-btn" onclick="app.showSection('homeSection')">‹</button>
+                        <div class="reels-title">Reels</div>
+                        <button class="icon-btn">📷</button>
+                    </div>
+                </div>
+
+                <div class="reels-bottom-overlay">
+                    <div class="reel-info">
+                        <div class="creator-info">
+                            <div class="creator-avatar">👤</div>
+                            <div class="creator-name">@creator</div>
+                            <button class="follow-btn">Follow</button>
+                        </div>
+                        <div class="reel-description">Amazing content! #viral</div>
+                        <div class="audio-info">
+                            <span>🎵</span>
+                            <span>Original Sound</span>
+                        </div>
+                    </div>
+
+                    <div class="reel-actions">
+                        <div class="action-group">
+                            <button class="action-btn" onclick="app.handleLike(this)">
+                                <span>🤍</span>
+                                <span class="action-count">1.2K</span>
+                            </button>
+                            <button class="action-btn" onclick="app.handleComment()">
+                                <span>💬</span>
+                                <span class="action-count">245</span>
+                            </button>
+                            <button class="action-btn" onclick="app.handleShare()">
+                                <span>↗️</span>
+                                <span class="action-count">Share</span>
+                            </button>
+                            <button class="action-btn" onclick="app.handleSave(this)">
+                                <span>⭐</span>
+                                <span class="action-count">Save</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Music Section -->
+            <section id="musicSection" class="app-section">
+                <div class="music-header">
+                    <h2>🎵 Music & Songs</h2>
+                    <p>Enjoy unlimited music</p>
+                </div>
+                
+                <div class="playlists-grid">
+                    <div class="playlist-card" onclick="app.playMusic('Bollywood Hits')">
+                        <div class="playlist-icon">🎭</div>
+                        <div class="playlist-info">
+                            <h3>Bollywood Hits</h3>
+                            <p>Latest Hindi songs</p>
+                        </div>
+                    </div>
+                    
+                    <div class="playlist-card" onclick="app.playMusic('Punjabi Beats')">
+                        <div class="playlist-icon">💃</div>
+                        <div class="playlist-info">
+                            <h3>Punjabi Beats</h3>
+                            <p>Best of Punjabi music</p>
+                        </div>
+                    </div>
+                    
+                    <div class="playlist-card" onclick="app.playMusic('Romantic Mood')">
+                        <div class="playlist-icon">💖</div>
+                        <div class="playlist-info">
+                            <h3>Romantic Mood</h3>
+                            <p>Love songs collection</p>
+                        </div>
+                    </div>
+                    
+                    <div class="playlist-card" onclick="app.playMusic('Party Anthems')">
+                        <div class="playlist-icon">🎉</div>
+                        <div class="playlist-info">
+                            <h3>Party Anthems</h3>
+                            <p>Dance to the beats</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Music Player -->
+                <div class="music-player" id="musicPlayer">
+                    <div class="now-playing">
+                        <div class="track-info">
+                            <div class="track-title">Select a playlist to start</div>
+                            <div class="track-artist">Trivo Music</div>
+                        </div>
+                    </div>
+                    <div class="player-controls">
+                        <button class="control-btn" onclick="app.previousTrack()">⏮</button>
+                        <button class="control-btn play-btn" onclick="app.togglePlay()">▶️</button>
+                        <button class="control-btn" onclick="app.nextTrack()">⏭</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Movies Section -->
+            <section id="moviesSection" class="app-section">
+                <div class="movies-header">
+                    <h2>🎥 Movies & Trailers</h2>
+                    <p>Latest movies and clips</p>
+                </div>
+                
+                <div class="movies-grid">
+                    <div class="movie-card" onclick="app.playMovie('Action Movie Trailer')">
+                        <div class="movie-thumbnail" style="background: linear-gradient(45deg, #FF0084, #D400FF);">
+                            <div class="movie-play">▶️</div>
+                        </div>
+                        <div class="movie-info">
+                            <h3>Action Movie 2024</h3>
+                            <p>Latest Bollywood action</p>
+                            <span class="movie-duration">2:30</span>
+                        </div>
+                    </div>
+                    
+                    <div class="movie-card" onclick="app.playMovie('Comedy Clip')">
+                        <div class="movie-thumbnail" style="background: linear-gradient(45deg, #00eaff, #00ff88);">
+                            <div class="movie-play">▶️</div>
+                        </div>
+                        <div class="movie-info">
+                            <h3>Comedy Special</h3>
+                            <p>Funny moments compilation</p>
+                            <span class="movie-duration">5:15</span>
+                        </div>
+                    </div>
+                    
+                    <div class="movie-card" onclick="app.playMovie('Romantic Scene')">
+                        <div class="movie-thumbnail" style="background: linear-gradient(45deg, #ff6b6b, #ffa726);">
+                            <div class="movie-play">▶️</div>
+                        </div>
+                        <div class="movie-info">
+                            <h3>Romantic Scene</h3>
+                            <p>Best romantic moments</p>
+                            <span class="movie-duration">3:45</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile Section -->
+            <section id="profileSection" class="app-section">
+                <div class="profile-header">
+                    <div class="profile-avatar">👤</div>
+                    <div class="profile-info">
+                        <h2 id="userName">User</h2>
+                        <p>Trivo Member</p>
+                    </div>
+                </div>
+                
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">1.2K</div>
+                        <div class="stat-label">Videos Watched</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">45</div>
+                        <div class="stat-label">Hours</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">23</div>
+                        <div class="stat-label">Saved</div>
+                    </div>
+                </div>
+                
+                <div class="profile-actions">
+                    <button class="profile-btn" onclick="app.showSettings()">
+                        <span>⚙️</span>
+                        <span>Settings</span>
+                    </button>
+                    <button class="profile-btn" onclick="app.showInterests()">
+                        <span>🎯</span>
+                        <span>Change Interests</span>
+                    </button>
+                    <button class="profile-btn" onclick="app.showHistory()">
+                        <span>📚</span>
+                        <span>Watch History</span>
+                    </button>
+                    <button class="profile-btn" onclick="app.contactSupport()">
+                        <span>💬</span>
+                        <span>Support</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="app.showSection('homeSection')">
+                <span>🏠</span>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" onclick="app.showSection('reelsSection')">
+                <span>🎬</span>
+                <span>Reels</span>
+            </button>
+            <button class="nav-item" onclick="app.showSection('musicSection')">
+                <span>🎵</span>
+                <span>Music</span>
+            </button>
+            <button class="nav-item" onclick="app.showSection('moviesSection')">
+                <span>🎥</span>
+                <span>Movies</span>
+            </button>
+            <button class="nav-item" onclick="app.showSection('profileSection')">
+                <span>👤</span>
+                <span>Profile</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        // ===== TRIVO APP - COMPLETE JAVASCRIPT =====
+        class TrivoApp {
+            constructor() {
+                this.currentUser = null;
+                this.currentCategory = 'trending';
+                this.currentSection = 'homeSection';
+                this.videoFeed = [];
+                this.reels = [];
+                this.currentReelIndex = 0;
+                this.isPlaying = true;
+                this.isAdPlaying = false;
+                this.musicPlaying = false;
+                this.swipeStartY = 0;
+                this.swipeCurrentY = 0;
+                
+                this.apiKeys = {
+                    YOUTUBE: 'AIzaSyA58yxQqa5XRSh2TY90kEVWxQ_u2xMxXAo',
+                    PEXELS: '53118702-89a52dcb945052ecab296e696'
+                };
+                
+                this.init();
+            }
+
+            init() {
+                this.showSplashScreen();
+                setTimeout(() => {
+                    this.checkUserSignup();
+                }, 2000);
+            }
+
+            showSplashScreen() {
+                this.showScreen('splashScreen');
+            }
+
+            showSignupScreen() {
+                this.showScreen('signupScreen');
+                this.setupSignupForm();
+            }
+
+            showAppScreen() {
+                this.showScreen('appScreen');
+                this.loadUserData();
+                this.setupApp();
+            }
+
+            showScreen(screenName) {
+                document.querySelectorAll('.screen').forEach(screen => {
+                    screen.classList.remove('active');
+                });
+                document.getElementById(screenName).classList.add('active');
+            }
+
+            checkUserSignup() {
+                if (localStorage.getItem('trivo_signed_up') === 'true') {
+                    this.showAppScreen();
+                } else {
+                    this.showSignupScreen();
+                }
+            }
+
+            setupSignupForm() {
+                const form = document.getElementById('signup-form');
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    
+                    const formData = {
+                        name: document.getElementById('name').value,
+                        age: document.getElementById('age').value,
+                        gender: document.querySelector('input[name="gender"]:checked')?.value,
+                        interests: Array.from(document.querySelectorAll('input[name="interests"]:checked'))
+                            .map(checkbox => checkbox.value)
+                    };
+                    
+                    if (formData.interests.length < 2) {
+                        alert('Please select at least 2 interests!');
+                        return;
+                    }
+                    
+                    localStorage.setItem('trivo_user', JSON.stringify(formData));
+                    localStorage.setItem('trivo_signed_up', 'true');
+                    
+                    this.showAppScreen();
+                });
+            }
+
+            loadUserData() {
+                const userData = localStorage.getItem('trivo_user');
+                if (userData) {
+                    this.currentUser = JSON.parse(userData);
+                    document.getElementById('userName').textContent = this.currentUser.name;
+                }
+            }
+
+            setupApp() {
+                this.setupNavigation();
+                this.setupCategories();
+                this.setupSearch();
+                this.loadHomeFeed();
+                this.setupReelsGestures();
+            }
+
+            setupNavigation() {
+                // Bottom nav active states handled by showSection
+            }
+
+            showSection(sectionId) {
+                document.querySelectorAll('.app-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                document.getElementById(sectionId).classList.add('active');
+                this.currentSection = sectionId;
+                
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                const navMap = {
+                    'homeSection': 0,
+                    'reelsSection': 1,
+                    'musicSection': 2,
+                    'moviesSection': 3,
+                    'profileSection': 4
+                };
+                
+                document.querySelectorAll('.nav-item')[navMap[sectionId]]?.classList.add('active');
+                
+                if (sectionId === 'reelsSection') {
+                    this.loadReels();
+                } else if (sectionId === 'homeSection') {
+                    this.loadHomeFeed();
+                }
+            }
+
+            setupCategories() {
+                document.querySelectorAll('.category-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.category-btn').forEach(b => {
+                            b.classList.remove('active');
+                        });
+                        e.target.classList.add('active');
+                        
+                        this.currentCategory = e.target.dataset.category;
+                        this.loadHomeFeed();
+                    });
+                });
+            }
+
+            setupSearch() {
+                const searchBtn = document.querySelector('.search-btn');
+                const searchInput = document.querySelector('.search-bar input');
+                
+                searchBtn.addEventListener('click', () => this.handleSearch(searchInput.value));
+                searchInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.handleSearch(searchInput.value);
+                });
+            }
+
+            handleSearch(query) {
+                if (query.trim()) {
+                    alert(`Searching for: ${query}`);
+                }
+            }
+
+            async loadHomeFeed() {
+                const videoFeed = document.getElementById('videoFeed');
+                videoFeed.innerHTML = '<div class="loading-spinner">Loading your content...</div>';
+
+                try {
+                    const videos = await this.fetchVideos();
+                    this.displayVideos(videos);
+                } catch (error) {
+                    console.error('Error loading feed:', error);
+                    const fallbackVideos = this.getFallbackVideos();
+                    this.displayVideos(fallbackVideos);
+                }
+            }
+
+            async fetchVideos() {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        const videos = [
+                            {
+                                id: 1,
+                                title: 'Amazing Tech Review You Must Watch in 2024',
+                                thumbnail: 'tech',
+                                duration: '10:25',
+                                views: '1.2M',
+                                channel: 'Tech Guru'
+                            },
+                            {
+                                id: 2,
+                                title: 'Bollywood Latest Song - Dance Performance',
+                                thumbnail: 'music',
+                                duration: '3:45',
+                                views: '5.7M',
+                                channel: 'Music India'
+                            },
+                            {
+                                id: 3,
+                                title: 'Funny Comedy Skit That Will Make You Laugh Hard',
+                                thumbnail: 'comedy',
+                                duration: '2:15',
+                                views: '2.3M',
+                                channel: 'Comedy Central'
+                            },
+                            {
+                                id: 4,
+                                title: 'Cricket Highlights - Amazing Match Moments',
+                                thumbnail: 'sports',
+                                duration: '8:30',
+                                views: '3.4M',
+                                channel: 'Sports Action'
+                            },
+                            {
+                                id: 5,
+                                title: 'Motivational Speech That Will Change Your Life',
+                                thumbnail: 'motivation',
+                                duration: '15:20',
+                                views: '1.8M',
+                                channel: 'Inspire Daily'
+                            }
+                        ];
+                        resolve(videos);
+                    }, 1000);
+                });
+            }
+
+            getFallbackVideos() {
+                return [
+                    {
+                        id: 'fallback-1',
+                        title: 'Trending Video - Viral Content',
+                        thumbnail: 'trending',
+                        duration: '5:45',
+                        views: '2.1M',
+                        channel: 'Viral Hub'
+                    },
+                    {
+                        id: 'fallback-2',
+                        title: 'News Update - Latest Headlines',
+                        thumbnail: 'news', 
+                        duration: '8:15',
+                        views: '1.5M',
+                        channel: 'News Network'
+                    }
+                ];
+            }
+
+            displayVideos(videos) {
+                const videoFeed = document.getElementById('videoFeed');
+                videoFeed.innerHTML = '';
+
+                videos.forEach((video, index) => {
+                    const videoCard = this.createVideoCard(video);
+                    videoFeed.appendChild(videoCard);
+
+                    if ((index + 1) % 3 === 0) {
+                        const adContainer = this.createAdContainer();
+                        videoFeed.appendChild(adContainer);
+                    }
+                });
+            }
+
+            createVideoCard(video) {
+                const card = document.createElement('div');
+                card.className = 'video-card';
+                card.innerHTML = `
+                    <div class="video-thumbnail">
+                        ${this.getThumbnailIcon(video.thumbnail)}
+                        <div class="video-duration">${video.duration}</div>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title">${video.title}</div>
+                        <div class="video-meta">
+                            <span>${video.channel}</span>
+                            <span>${video.views} views</span>
+                        </div>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => {
+                    this.playVideo(video);
+                });
+
+                return card;
+            }
+
+            getThumbnailIcon(type) {
+                const icons = {
+                    tech: '📱',
+                    music: '🎵',
+                    comedy: '😂',
+                    sports: '⚽',
+                    motivation: '💪',
+                    trending: '🔥',
+                    news: '📰'
+                };
+                return icons[type] || '🎬';
+            }
+
+            createAdContainer() {
+                const ad = document.createElement('div');
+                ad.className = 'ad-container';
+                ad.innerHTML = `
+                    <div class="ad-label">ADVERTISEMENT</div>
+                    <div>Sponsored Content - Try Our Premium Features!</div>
+                `;
+                return ad;
+            }
+
+            playVideo(video) {
+                alert(`Now Playing: ${video.title}\nChannel: ${video.channel}`);
+            }
+
+            // ===== REELS FUNCTIONALITY =====
+            async loadReels() {
+                const reelsContainer = document.getElementById('reelsContainer');
+                reelsContainer.innerHTML = '<div class="loading-reels">Loading reels...</div>';
+
+                try {
+                    this.reels = await this.fetchReels();
+                    this.renderReels();
+                    this.showReel(0);
+                } catch (error) {
+                    console.error('Error loading reels:', error);
+                    this.reels = this.getFallbackReels();
+                    this.renderReels();
+                    this.showReel(0);
+                }
+            }
+
+            async fetchReels() {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        const reels = [
+                            {
+                                id: 1,
+                                creator: '@nature_lover',
+                                description: 'Beautiful nature scenery 🌸 #nature #beautiful',
+                                likes: '12.4K',
+                                comments: '1.2K',
+                                isAd: false
+                            },
+                            {
+                                id: 2,
+                                creator: '@dance_queen', 
+                                description: 'Friday night vibes! 💃 #dance #party',
+                                likes: '8.7K',
+                                comments: '893',
+                                isAd: false
+                            },
+                            {
+                                id: 3,
+                                creator: '@travel_diary',
+                                description: 'Mountain adventures 🏔️ #travel #wanderlust',
+                                likes: '15.2K',
+                                comments: '2.1K',
+                                isAd: false
+                            },
+                            {
+                                id: 'ad-1',
+                                creator: 'Sponsored',
+                                description: 'Check out this amazing product! #ad',
+                                likes: '0',
+                                comments: '0',
+                                isAd: true
+                            }
+                        ];
+                        resolve(reels);
+                    }, 1500);
+                });
+            }
+
+            getFallbackReels() {
+                return [
+                    {
+                        id: 'fallback-1',
+                        creator: '@foodie_chef',
+                        description: 'Delicious recipe tutorial! 🍳 #cooking #food',
+                        likes: '9.8K',
+                        comments: '1.5K',
+                        isAd: false
+                    },
+                    {
+                        id: 'fallback-2',
+                        creator: '@skate_pro',
+                        description: 'New skateboard tricks 🛹 #skate #extreme',
+                        likes: '17.6K', 
+                        comments: '2.8K',
+                        isAd: false
+                    }
+                ];
+            }
+
+            renderReels() {
+                const reelsContainer = document.getElementById('reelsContainer');
+                reelsContainer.innerHTML = '';
+
+                this.reels.forEach((reel, index) => {
+                    const reelElement = this.createReelElement(reel, index);
+                    reelsContainer.appendChild(reelElement);
+                });
+            }
+
+            createReelElement(reel, index) {
+                const reelDiv = document.createElement('div');
+                reelDiv.className = `reel-item ${index === 0 ? 'active' : ''}`;
+                reelDiv.dataset.index = index;
+                
+                const colors = ['#FF0084', '#00eaff', '#D400FF', '#00ff88', '#ff6b6b'];
+                const color = colors[index % colors.length];
+                
+                reelDiv.innerHTML = `
+                    <div class="reel-video" style="background: linear-gradient(45deg, ${color}, #000); display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">
+                        ${reel.isAd ? 'AD CONTENT' : 'REEL ' + (index + 1)}
+                    </div>
+                    ${reel.isAd ? '<div class="ad-badge">AD</div>' : ''}
+                `;
+
+                return reelDiv;
+            }
+
+            showReel(index) {
+                document.querySelectorAll('.reel-item').forEach(reel => {
+                    reel.classList.remove('active');
+                });
+
+                const currentReel = document.querySelector(`.reel-item[data-index="${index}"]`);
+                if (currentReel) {
+                    currentReel.classList.add('active');
+                    this.currentReelIndex = index;
+                    this.updateReelInfo(this.reels[index]);
+                }
+            }
+
+            updateReelInfo(reel) {
+                const creatorName = document.querySelector('.creator-name');
+                const reelDescription = document.querySelector('.reel-description');
+                const likeCount = document.querySelector('.action-btn:nth-child(1) .action-count');
+                const commentCount = document.querySelector('.action-btn:nth-child(2) .action-count');
+                const followBtn = document.querySelector('.follow-btn');
+
+                if (creatorName) creatorName.textContent = reel.creator;
+                if (reelDescription) reelDescription.textContent = reel.description;
+                if (likeCount) likeCount.textContent = reel.likes;
+                if (commentCount) commentCount.textContent = reel.comments;
+                if (followBtn) followBtn.style.display = reel.isAd ? 'none' : 'block';
+            }
+
+            setupReelsGestures() {
+                let startY = 0;
+                let currentY = 0;
+
+                document.addEventListener('touchstart', (e) => {
+                    if (this.currentSection === 'reelsSection') {
+                        startY = e.touches[0].clientY;
+                    }
+                });
+
+                document.addEventListener('touchmove', (e) => {
+                    if (this.currentSection === 'reelsSection') {
+                        currentY = e.touches[0].clientY;
+                    }
+                });
+
+                document.addEventListener('touchend', (e) => {
+                    if (this.currentSection === 'reelsSection') {
+                        const diffY = startY - currentY;
+                        const minSwipeDistance = 50;
+
+                        if (Math.abs(diffY) > minSwipeDistance) {
+                            if (diffY > 0) {
+                                this.nextReel();
+                            } else {
+                                this.previousReel();
+                            }
+                        }
+                    }
+                });
+
+                // Keyboard support
+                document.addEventListener('keydown', (e) => {
+                    if (this.currentSection === 'reelsSection') {
+                        if (e.key === 'ArrowDown') {
+                            this.nextReel();
+                        } else if (e.key === 'ArrowUp') {
+                            this.previousReel();
+                        } else if (e.key === ' ') {
+                            this.handleDoubleTap();
+                        }
+                    }
+                });
+
+                // Double tap to like
+                let lastTap = 0;
+                document.addEventListener('touchend', (e) => {
+                    if (this.currentSection === 'reelsSection') {
+                        const currentTime = new Date().getTime();
+                        const tapLength = currentTime - lastTap;
+                        
+                        if (tapLength < 300 && tapLength > 0) {
+                            this.handleDoubleTap(e);
+                        }
+                        lastTap = currentTime;
+                    }
+                });
+            }
+
+            nextReel() {
+                if (this.currentReelIndex < this.reels.length - 1) {
+                    this.showReel(this.currentReelIndex + 1);
+                }
+            }
+
+            previousReel() {
+                if (this.currentReelIndex > 0) {
+                    this.showReel(this.currentReelIndex - 1);
+                }
+            }
+
+            // Reels interaction handlers
+            handleLike(button) {
+                const countElement = button.querySelector('.action-count');
+                let count = parseInt(countElement.textContent.replace('K', '')) * 1000 || 1200;
+                count += 1;
+                countElement.textContent = this.formatCount(count);
+                
+                button.querySelector('span:first-child').textContent = '❤️';
+                this.showLikeAnimation();
+            }
+
+            handleComment() {
+                alert('Comments feature coming soon!');
+            }
+
+            handleShare() {
+                if (navigator.share) {
+                    navigator.share({
+                        title: 'Check out this reel on Trivo!',
+                        text: 'Amazing content on Trivo app',
+                        url: window.location.href
+                    });
+                } else {
+                    alert('Share this reel with your friends!');
+                }
+            }
+
+            handleSave(button) {
+                const icon = button.querySelector('span:first-child');
+                icon.textContent = icon.textContent === '⭐' ? '✅' : '⭐';
+                alert('Reel saved to your collection!');
+            }
+
+            handleDoubleTap(event) {
+                this.showLikeAnimation();
+                const likeButton = document.querySelector('.action-btn:nth-child(1)');
+                if (likeButton) {
+                    this.handleLike(likeButton);
+                }
+            }
+
+            showLikeAnimation() {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.style.position = 'fixed';
+                heart.style.left = '50%';
+                heart.style.top = '50%';
+                heart.style.transform = 'translate(-50%, -50%)';
+                heart.style.fontSize = '5rem';
+                heart.style.pointerEvents = 'none';
+                heart.style.zIndex = '1000';
+                heart.className = 'heart-animation';
+                
+                document.body.appendChild(heart);
+                
+                setTimeout(() => {
+                    document.body.removeChild(heart);
+                }, 1000);
+            }
+
+            formatCount(count) {
+                if (count >= 1000000) {
+                    return (count / 1000000).toFixed(1) + 'M';
+                } else if (count >= 1000) {
+                    return (count / 1000).toFixed(1) + 'K';
+                }
+                return count.toString();
+            }
+
+            // ===== MUSIC FUNCTIONALITY =====
+            playMusic(playlist) {
+                const player = document.getElementById('musicPlayer');
+                const trackTitle = player.querySelector('.track-title');
+                const trackArtist = player.querySelector('.track-artist');
+                
+                trackTitle.textContent = `Now Playing: ${playlist}`;
+                trackArtist.textContent = 'Trivo Music - Unlimited Songs';
+                
+                this.musicPlaying = true;
+                const playBtn = document.querySelector('.play-btn');
+                playBtn.textContent = '⏸️';
+                
+                alert(`Starting playlist: ${playlist}`);
+            }
+
+            togglePlay() {
+                this.musicPlaying = !this.musicPlaying;
+                const playBtn = document.querySelector('.play-btn');
+                playBtn.textContent = this.musicPlaying ? '⏸️' : '▶️';
+                
+                if (this.musicPlaying) {
+                    alert('Music started playing');
+                } else {
+                    alert('Music paused');
+                }
+            }
+
+            previousTrack() {
+                alert('Previous track');
+            }
+
+            nextTrack() {
+                alert('Next track');
+            }
+
+            // ===== MOVIES FUNCTIONALITY =====
+            playMovie(movie) {
+                alert(`Now Playing: ${movie}\nEnjoy your movie!`);
+            }
+
+            // ===== PROFILE FUNCTIONALITY =====
+            showSettings() {
+                alert('Settings panel opening soon!\n\nAvailable options:\n• Theme Settings\n• Data Saver\n• Video Quality\n• Notifications');
+            }
+
+            showInterests() {
+                alert('Change your interests - feature coming soon!');
+            }
+
+            showHistory() {
+                alert('Watch history - see what you have watched!\n\nTotal watched: 1,247 videos\nTime spent: 45 hours');
+            }
+
+            contactSupport() {
+                alert('Contact support at: support@trivoapp.com\n\nWe are here to help you 24/7!');
+            }
+        }
+
+        // Initialize the app when page loads
+        let app;
+        document.addEventListener('DOMContentLoaded', () => {
+            app = new TrivoApp();
+        });
+    </script>
+</body>
+</html>
